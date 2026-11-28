@@ -2,6 +2,7 @@
 #include <iostream>
 #include <limits>
 #include "data_generator.h"
+#include "linear_search.h"
 using namespace std;
 
 void printMenu() {
@@ -73,8 +74,26 @@ void generateDataset(AppState& state) {
 }
 
 void linearSearch(AppState& state) {
-    (void)state;
-    cout << "Linear search not yet implemented." << endl;
+    // make sure there is a dataset first
+    if (state.data.empty())
+    {
+        cout << "Choose option 1 first. No dataset currently." << endl;
+        return;
+    }
+
+    LinearSearch linear;
+    SearchResult result = linear.search(state.data, state.target);
+
+    cout << "Algorithm: " << linear.getName() << endl;
+    if (result.success)
+    {
+        cout << "Target " << state.target << " found at index " << result.foundIndex << endl;
+    }
+    else
+    {
+        cout << "Target " << state.target << " not found" << endl;
+    }
+    cout << "Queries: " << result.queries << endl;
 }
 
 void binarySearch(AppState& state) {
