@@ -1,19 +1,13 @@
 #include "data_generator.h"
 
-DataGenerator::DataGenerator()
+DataGenerator::DataGenerator() // default constructor (picks a random seed)
 {
     std::random_device rnd;
     seed = rnd();
     rng.seed(seed);
 }
 
-int DataGenerator::randomInt(int low, int high)
-{
-    std::uniform_int_distribution<int> dist(low, high);
-    return dist(rng);
-}
-
-DataGenerator::DataGenerator(unsigned int s)
+DataGenerator::DataGenerator(unsigned int s) // constructor (w/ a chosen seed)
 {
     seed = s;
     rng.seed(seed);
@@ -21,16 +15,22 @@ DataGenerator::DataGenerator(unsigned int s)
 
 std::vector<int> DataGenerator::generateUnsorted(int N)
 {
+    if (N <= 0)
+    {
+        return std::vector<int>(); // returns empty list
+    }
+    
+    //creates data (list of N numbers)
     std::vector<int> data(N);
     for (int i = 0; i < N; i++)
     {
         data[i] = i + 1;
     }
 
-    // shuffle
-    for (int i = N - 1; i > 0; i--)
+    // shuffles the numbers in the data
+    for (int i = 0; i < N; i++)
     {
-        int j = randomInt(0, i);
+        int j = rng() % N; // picks a random position in the list
         int temp = data[i];
         data[i] = data[j];
         data[j] = temp;
@@ -45,13 +45,6 @@ int DataGenerator::pickTarget(const std::vector<int>& data)
         return -1;
     }
 
-    int lastIndex = data.size() - 1;
-    int randomIndex = randomInt(0, lastIndex);
-
-    return data[randomIndex];
-}
-
-unsigned int DataGenerator::getSeed() const
-{
-    return seed;
+    int position = rng() % data.size(); // random position in the list
+    return data[position]; // returns the value at that position
 }

@@ -6,16 +6,15 @@
 class DataGenerator
 {
 private:
-    std::mt19937 rng; // random engine
+    std::mt19937 rng; // random number generator
     unsigned int seed; 
-    int randomInt(int low, int high);
 
 public:
+    // create two constructors
     DataGenerator();
     DataGenerator(unsigned int s);
 
-    std::vector<int> generateUnsorted(int N);
-    int pickTarget(const std::vector<int>&);
-    unsigned int getSeed() const;
+    std::vector<int> generateUnsorted(int N); // vector of N integers in a random order
+    int pickTarget(const std::vector<int>&data); // picks a target from the data
 };
 #endif
