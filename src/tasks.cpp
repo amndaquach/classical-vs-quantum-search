@@ -1,6 +1,7 @@
 #include "tasks.h"
 #include <iostream>
 #include <limits>
+#include "data_generator.h"
 using namespace std;
 
 void printMenu() {
@@ -51,8 +52,24 @@ void runMenu() {
 }
 
 void generateDataset(AppState& state) {
-    (void)state;
-    cout << "Generate dataset not yet implemented." << endl;
+    int N;
+
+    cout << "Enter the size of the dataset(N): ";
+
+    // number has to be positive and a whole number
+    while (!(cin >> N) || N <= 0)
+    {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter the size of the dataset(N): ";
+    }
+
+    DataGenerator generator;
+    state.data = generator.generateUnsorted(N);
+    state.target = generator.pickTarget(state.data);
+
+    cout << "Data Generation Size: " << N << endl;
+    cout << "Target: " << state.target << endl;
 }
 
 void linearSearch(AppState& state) {
