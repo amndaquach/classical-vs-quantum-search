@@ -4,6 +4,7 @@
 #include "data_generator.h"
 #include "linear_search.h"
 #include "binary_search.h"
+#include "breadth_first_search.h"
 using namespace std;
 
 void printMenu() {
@@ -122,9 +123,30 @@ void binarySearch(AppState& state) {
     cout << "Sort Queries: " << binary.getSortQueries() << endl;
 }
 
+// T4: menu option 4, runs BFS on the current dataset
 void breadthFirstSearch(AppState& state) {
-    (void)state;
-    cout << "Breadth-first search not yet implemented." << endl;
+    // make sure there is a dataset first
+    if (state.data.empty())
+    {
+        cout << "Choose option 1 first. No dataset currently." << endl;
+        return;
+    }
+
+    BreadthFirstSearch bfs;
+    SearchResult result = bfs.search(state.data, state.target);
+
+    cout << "Algorithm: " << bfs.getName() << endl;
+    if (result.success)
+    {
+        cout << "Target " << state.target << " found at index " << result.foundIndex << endl;
+    }
+    else
+    {
+        cout << "Target " << state.target << " not found" << endl;
+    }
+    cout << "Queries: " << result.queries << endl;
+    cout << "Nodes visited: " << bfs.getNodesVisited() << endl;
+    cout << "Time: " << result.timeMicros << " microseconds" << endl;
 }
 
 void depthFirstSearch(AppState& state) {
