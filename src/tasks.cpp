@@ -3,6 +3,7 @@
 #include <limits>
 #include "data_generator.h"
 #include "linear_search.h"
+#include "binary_search.h"
 using namespace std;
 
 void printMenu() {
@@ -97,8 +98,28 @@ void linearSearch(AppState& state) {
 }
 
 void binarySearch(AppState& state) {
-    (void)state;
-    cout << "Binary search not yet implemented." << endl;
+    // make sure there is a dataset first
+    if (state.data.empty())
+    {
+        cout << "Choose option 1 first. No dataset currently." << endl;
+        return;
+    }
+
+    BinarySearch binary;
+    SearchResult result = binary.search(state.data, state.target);
+
+    cout << "Aglorithm: " << binary.getName() << endl;
+
+    if (result.success)
+    {
+        cout << "Target " << state.target << " found at sorted index " << result.foundIndex << endl;
+    }
+    else
+    {
+        cout << "Target " << state.target << " not found" << endl;
+    }
+    cout << "Search Queries: " << result.queries << endl;
+    cout << "Sort Queries: " << binary.getSortQueries() << endl;
 }
 
 void breadthFirstSearch(AppState& state) {
