@@ -6,7 +6,10 @@
 class LinearSearch : public SearchAlgorithm
 {
 public:
-    LinearSearch(): SearchAlgorithm("Linear Search") {} // passes the name
+    LinearSearch(): SearchAlgorithm("Linear Search") // passes the name
+    {
+        
+    }
     SearchResult search(const std::vector<int>& data, int target);
 };
 #endif

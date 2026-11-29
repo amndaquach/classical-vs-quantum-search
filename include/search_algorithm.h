@@ -11,8 +11,14 @@ private:
     std::string name; 
 
 public:
-    SearchAlgorithm(const std::string& n) : name(n) {} // each search class passes the name up to here
-    virtual ~SearchAlgorithm() {} // destructor
+    SearchAlgorithm(const std::string& n) // each search class passes the name up to here
+    {
+        name = n;
+    }
+    virtual ~SearchAlgorithm() // destructor
+    {
+
+    } 
 
     virtual SearchResult search(const std::vector<int>& data, int target) = 0; // each search class writes its own search()
     std::string getName() const {return name;}
