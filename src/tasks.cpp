@@ -8,6 +8,11 @@
 #include "depth_first_search.h"
 #include "grover_search.h"
 #include <iomanip>
+#include <algorithm>
+#include <cmath>
+#include <sstream>
+#include <string>
+#include <vector>
 using namespace std;
 
 void printMenu() {
@@ -212,14 +217,239 @@ void groversSearch(AppState& state) {
     cout << "Time: " << result.timeMicros << " microseconds" << endl;
 }
 
-void classicalSearchTests(AppState& state) {
-    (void)state;
-    cout << "Classical search tests not yet implemented." << endl;
+// T7/T8: prints one PASS/FAIL line and updates the counters
+static void reportCheck(const string& label, bool ok, const string& detail, int& passed, int& total)
+{
+    total++;
+    if (ok)
+    {
+        passed++;
+    }
+    cout << (ok ? "[PASS] " : "[FAIL] ") << label;
+    if (!detail.empty())
+    {
+        cout << "  (" << detail << ")";
+    }
+    cout << endl;
 }
 
+// T7: largest number of halving steps binary search can take on N items
+static int binarySearchMaxQueries(int n)
+{
+    int steps = 0;
+    while (n > 0)
+    {
+        steps++;
+        n /= 2;
+    }
+    return steps;
+}
+
+// T7: menu option 7, checks every classical search on fixed datasets
+void classicalSearchTests(AppState& state) {
+    LinearSearch linear;
+    BinarySearch binary;
+    BreadthFirstSearch bfs;
+    DepthFirstSearch dfs;
+
+    // every algorithm is run through the SearchAlgorithm base class
+    vector<SearchAlgorithm*> algorithms = {&linear, &binary, &bfs, &dfs};
+    const vector<int> sizes = {1, 10, 1000};
+
+    int passed = 0;
+    int total = 0;
+    cout << "===== Classical search tests =====" << endl;
+
+    for (int n : sizes)
+    {
+        DataGenerator generator(42); // fixed seed so the tests repeat exactly
+        vector<int> data = generator.generateUnsorted(n);
+        int target = generator.pickTarget(data);
+        int missing = n + 1; // data holds 1..N, so N+1 is never present
+
+        vector<int> sorted = data;
+        sort(sorted.begin(), sorted.end());
+
+        for (SearchAlgorithm* algo : algorithms)
+        {
+            bool isBinary = (algo == &binary);
+            int maxQueries = isBinary ? binarySearchMaxQueries(n) : n;
+            string prefix = algo->getName() + ", N=" + to_string(n);
+
+            // normal case: target is in the data
+            SearchResult found = algo->search(data, target);
+            const vector<int>& searched = isBinary ? sorted : data; // binary reports a sorted index
+            bool rightItem = found.success && found.foundIndex >= 0 && found.foundIndex < n
+                             && searched[found.foundIndex] == target;
+            bool queriesOk = found.queries >= 1 && found.queries <= maxQueries;
+            reportCheck(prefix + ", target present", rightItem && queriesOk,
+                        "index " + to_string(found.foundIndex) + ", queries " + to_string(found.queries)
+                        + " / max " + to_string(maxQueries), passed, total);
+
+            // invalid case: target is not in the data
+            SearchResult absent = algo->search(data, missing);
+            bool notFound = !absent.success && absent.foundIndex == -1;
+            bool checkedAll = isBinary ? absent.queries <= maxQueries : absent.queries == n;
+            reportCheck(prefix + ", target absent", notFound && checkedAll,
+                        "queries " + to_string(absent.queries), passed, total);
+        }
+    }
+
+    // edge case: empty dataset must not crash
+    vector<int> empty;
+    for (SearchAlgorithm* algo : algorithms)
+    {
+        SearchResult result = algo->search(empty, 1);
+        reportCheck(algo->getName() + ", empty dataset",
+                    !result.success && result.foundIndex == -1 && result.queries == 0,
+                    "", passed, total);
+    }
+
+    // integration: all four searches on the dataset from option 1, if there is one
+    if (!state.data.empty())
+    {
+        vector<int> sorted = state.data;
+        sort(sorted.begin(), sorted.end());
+        for (SearchAlgorithm* algo : algorithms)
+        {
+            SearchResult result = algo->search(state.data, state.target);
+            const vector<int>& searched = (algo == &binary) ? sorted : state.data;
+            bool ok = result.success && searched[result.foundIndex] == state.target;
+            reportCheck(algo->getName() + ", current dataset (N=" + to_string(state.data.size()) + ")",
+                        ok, "queries " + to_string(result.queries), passed, total);
+        }
+    }
+    else
+    {
+        cout << "(No dataset from option 1, skipping current-dataset checks)" << endl;
+    }
+
+    cout << "Classical tests passed: " << passed << " / " << total << endl;
+}
+
+// T8: menu option 8, checks the Grover simulation against the theory
 void groversSearchTests(AppState& state) {
-    (void)state;
-    cout << "Grover's search tests not yet implemented." << endl;
+    const double pi = acos(-1.0);
+    const vector<int> sizes = {1, 4, 16, 64, 1024};
+
+    int passed = 0;
+    int total = 0;
+    cout << "===== Grover's search tests =====" << endl;
+    cout << fixed << setprecision(4);
+
+    for (int n : sizes)
+    {
+        DataGenerator generator(42);
+        vector<int> data = generator.generateUnsorted(n);
+        int target = generator.pickTarget(data);
+
+        GroverSearch grover(2140); // fixed seed so the measurement repeats
+        SearchResult result = grover.search(data, target);
+
+        int expectedIterations = static_cast<int>(floor(pi / 4.0 * sqrt(static_cast<double>(n))));
+        int expectedQubits = 0;
+        while ((1 << expectedQubits) < n)
+        {
+            expectedQubits++;
+        }
+        string prefix = "Grover, N=" + to_string(n);
+
+        reportCheck(prefix + ", iterations = floor(pi/4 * sqrt(N))",
+                    result.iterations == expectedIterations && result.queries == expectedIterations,
+                    to_string(result.iterations) + " iterations, " + to_string(result.queries) + " oracle queries",
+                    passed, total);
+        reportCheck(prefix + ", qubits = ceil(log2 N)", grover.getQubits() == expectedQubits,
+                    to_string(grover.getQubits()) + " qubits", passed, total);
+
+        ostringstream prob;
+        prob << fixed << setprecision(4) << result.successProb;
+        reportCheck(prefix + ", success probability >= 0.9", result.successProb >= 0.9,
+                    "p = " + prob.str(), passed, total);
+
+        // measured index must point to a real item
+        bool validIndex = result.foundIndex >= 0 && result.foundIndex < n;
+        bool consistent = validIndex && (result.success == (data[result.foundIndex] == target));
+        reportCheck(prefix + ", measurement is a valid index", consistent,
+                    "measured index " + to_string(result.foundIndex), passed, total);
+    }
+
+    // invalid case: target is not in the data, so nothing can be amplified
+    {
+        DataGenerator generator(42);
+        vector<int> data = generator.generateUnsorted(64);
+        GroverSearch grover(2140);
+        SearchResult result = grover.search(data, 65);
+        reportCheck("Grover, N=64, target absent", !result.success && result.successProb < 1e-9,
+                    "", passed, total);
+    }
+
+    // edge case: empty dataset must not crash
+    {
+        GroverSearch grover(2140);
+        vector<int> empty;
+        SearchResult result = grover.search(empty, 1);
+        reportCheck("Grover, empty dataset",
+                    !result.success && result.foundIndex == -1 && result.queries == 0, "", passed, total);
+    }
+
+    // same seed, same data -> same measurement
+    {
+        DataGenerator generator(42);
+        vector<int> data = generator.generateUnsorted(64);
+        int target = generator.pickTarget(data);
+        GroverSearch first(7);
+        GroverSearch second(7);
+        int a = first.search(data, target).foundIndex;
+        int b = second.search(data, target).foundIndex;
+        reportCheck("Grover, fixed seed gives repeatable result", a == b, "", passed, total);
+    }
+
+    // run many times: measured success rate should match the predicted probability
+    {
+        const int trials = 500;
+        DataGenerator generator(42);
+        vector<int> data = generator.generateUnsorted(64);
+        int target = generator.pickTarget(data);
+        GroverSearch grover(2140);
+
+        int hits = 0;
+        double predicted = 0.0;
+        for (int t = 0; t < trials; t++)
+        {
+            SearchResult result = grover.search(data, target);
+            predicted = result.successProb;
+            if (result.success)
+            {
+                hits++;
+            }
+        }
+        double rate = static_cast<double>(hits) / trials;
+        ostringstream detail;
+        detail << fixed << setprecision(4) << "measured " << rate << ", predicted " << predicted;
+        reportCheck("Grover, N=64, success rate over 500 runs", fabs(rate - predicted) <= 0.05,
+                    detail.str(), passed, total);
+    }
+
+    // integration: Grover on the dataset from option 1, if there is one
+    if (!state.data.empty())
+    {
+        GroverSearch grover(2140);
+        SearchResult result = grover.search(state.data, state.target);
+        int n = state.data.size();
+        int expectedIterations = static_cast<int>(floor(pi / 4.0 * sqrt(static_cast<double>(n))));
+        ostringstream detail;
+        detail << fixed << setprecision(4) << result.iterations << " iterations, p = " << result.successProb;
+        reportCheck("Grover, current dataset (N=" + to_string(n) + ")",
+                    result.iterations == expectedIterations, detail.str(), passed, total);
+    }
+    else
+    {
+        cout << "(No dataset from option 1, skipping current-dataset check)" << endl;
+    }
+
+    cout.unsetf(ios::fixed);
+    cout << setprecision(6);
+    cout << "Grover tests passed: " << passed << " / " << total << endl;
 }
 
 void performanceReport(AppState& state) {
