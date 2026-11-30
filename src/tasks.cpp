@@ -5,6 +5,9 @@
 #include "linear_search.h"
 #include "binary_search.h"
 #include "breadth_first_search.h"
+#include "depth_first_search.h"
+#include "grover_search.h"
+#include <iomanip>
 using namespace std;
 
 void printMenu() {
@@ -149,14 +152,64 @@ void breadthFirstSearch(AppState& state) {
     cout << "Time: " << result.timeMicros << " microseconds" << endl;
 }
 
+// T5: menu option 5, runs DFS on the current dataset
 void depthFirstSearch(AppState& state) {
-    (void)state;
-    cout << "Depth-first search not yet implemented." << endl;
+    // make sure there is a dataset first
+    if (state.data.empty())
+    {
+        cout << "Choose option 1 first. No dataset currently." << endl;
+        return;
+    }
+
+    DepthFirstSearch dfs;
+    SearchResult result = dfs.search(state.data, state.target);
+
+    cout << "Algorithm: " << dfs.getName() << endl;
+    if (result.success)
+    {
+        cout << "Target " << state.target << " found at index " << result.foundIndex << endl;
+    }
+    else
+    {
+        cout << "Target " << state.target << " not found" << endl;
+    }
+    cout << "Queries: " << result.queries << endl;
+    cout << "Nodes visited: " << dfs.getNodesVisited() << endl;
+    cout << "Max depth reached: " << dfs.getMaxDepth() << endl;
+    cout << "Time: " << result.timeMicros << " microseconds" << endl;
 }
 
+// T6: menu option 6, runs the Grover simulation on the current dataset
 void groversSearch(AppState& state) {
-    (void)state;
-    cout << "Grover's search not yet implemented." << endl;
+    // make sure there is a dataset first
+    if (state.data.empty())
+    {
+        cout << "Choose option 1 first. No dataset currently." << endl;
+        return;
+    }
+
+    GroverSearch grover;
+    SearchResult result = grover.search(state.data, state.target);
+
+    cout << "Algorithm: " << grover.getName() << endl;
+    cout << "Qubits: " << grover.getQubits() << endl;
+    cout << "Grover iterations: " << result.iterations << endl;
+    cout << "Oracle queries: " << result.queries << endl;
+    cout << fixed << setprecision(4)
+         << "Success probability: " << result.successProb << endl;
+    cout.unsetf(ios::fixed);
+    cout << setprecision(6);
+    cout << "Measured index " << result.foundIndex
+         << " (value " << state.data[result.foundIndex] << ")" << endl;
+    if (result.success)
+    {
+        cout << "Measurement found the target " << state.target << endl;
+    }
+    else
+    {
+        cout << "Measurement missed the target " << state.target << " (run again to retry)" << endl;
+    }
+    cout << "Time: " << result.timeMicros << " microseconds" << endl;
 }
 
 void classicalSearchTests(AppState& state) {
