@@ -39,6 +39,12 @@ void runMenu() {
     do {
         printMenu();
         if (!(cin >> option)) {
+            // B4: input has ended (end of file), so there is nothing more to read
+            if (cin.eof())
+            {
+                cout << "\nNo more input. Exiting program." << endl;
+                break;
+            }
             cin.clear();
             cout << "Invalid input. Please enter an option between 0 and 10." << endl;
             cin.clear();
@@ -72,6 +78,12 @@ void generateDataset(AppState& state) {
     // number has to be positive and a whole number
     while (!(cin >> N) || N <= 0)
     {
+        // B4: input has ended (end of file), so stop asking and keep the old dataset
+        if (cin.eof())
+        {
+            cout << "\nNo more input. Dataset not changed." << endl;
+            return;
+        }
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << "Enter the size of the dataset(N): ";
@@ -119,7 +131,7 @@ void binarySearch(AppState& state) {
     BinarySearch binary;
     SearchResult result = binary.search(state.data, state.target);
 
-    cout << "Aglorithm: " << binary.getName() << endl;
+    cout << "Algorithm: " << binary.getName() << endl;
 
     if (result.success)
     {
