@@ -7,6 +7,8 @@
 #include "breadth_first_search.h"
 #include "depth_first_search.h"
 #include "grover_search.h"
+#include "comparison_driver.h"
+#include <random>
 #include <iomanip>
 #include <algorithm>
 #include <cmath>
@@ -452,13 +454,58 @@ void groversSearchTests(AppState& state) {
     cout << "Grover tests passed: " << passed << " / " << total << endl;
 }
 
+// T9: menu option 9, runs every algorithm once on the current dataset and compares with theory
 void performanceReport(AppState& state) {
-    (void)state;
-    cout << "Performance report not yet implemented." << endl;
+    // make sure there is a dataset first
+    if (state.data.empty())
+    {
+        cout << "Choose option 1 first. No dataset currently." << endl;
+        return;
+    }
+
+    int n = state.data.size();
+    cout << "===== Performance report (N=" << n << ", target " << state.target << ") =====" << endl;
+
+    ComparisonDriver driver;
+    driver.addDefaultAlgorithms(random_device{}());
+    driver.runOnDataset(state.data, state.target);
+    driver.printTable();
+
+    // what the theory says to expect for this N
+    const double pi = acos(-1.0);
+    int groverIterations = static_cast<int>(floor(pi / 4.0 * sqrt(static_cast<double>(n))));
+    int binarySteps = static_cast<int>(floor(log2(static_cast<double>(n)))) + 1;
+
+    cout << fixed << setprecision(1);
+    cout << endl << "Expected queries (theory) for N=" << n << ":" << endl;
+    cout << "  Linear / BFS / DFS : about N/2 = " << n / 2.0 << " on average, N = " << n << " worst case" << endl;
+    cout << "  Binary search      : at most floor(log2 N)+1 = " << binarySteps
+         << ", plus about N^2/4 = " << n * static_cast<double>(n) / 4.0 << " to sort first" << endl;
+    cout << "  Grover's search    : floor(pi/4 * sqrt(N)) = " << groverIterations << " oracle queries" << endl;
+    cout.unsetf(ios::fixed);
+    cout << setprecision(6) << endl;
+
+    driver.printSpeedupSummary();
+    cout << "(One run per algorithm, so the numbers change with every dataset. Use option 10 for averages.)" << endl;
 }
 
+// T10: menu option 10, averages every algorithm over random datasets of growing size
 void comparisonTable(AppState& state) {
-    (void)state;
-    cout << "Comparison table not yet implemented." << endl;
+    (void)state; // option 10 makes its own datasets so the table is the same every run
+
+    const vector<int> sizes = {16, 64, 256, 1024, 4096};
+    const int trials = 10;
+    const unsigned int seed = 42; // fixed seeds so every run prints the same table
+
+    cout << "===== Comparison table (" << trials << " random datasets per size, seed " << seed << ") =====" << endl;
+    cout << "Running..." << endl;
+
+    ComparisonDriver driver;
+    driver.addDefaultAlgorithms(2140);
+    driver.runAll(sizes, trials, seed);
+    driver.printTable();
+    cout << endl;
+    driver.printSpeedupSummary();
+    cout << "Classical searches grow with N, binary with log N (plus sorting), Grover with sqrt N." << endl;
 }
 
