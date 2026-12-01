@@ -57,8 +57,6 @@ SearchResult GroverSearch::search(const std::vector<int>& data, int target)
         return result;
     }
 
-    auto start = std::chrono::steady_clock::now();
-
     while ((1LL << qubits) < n)
     {
         qubits++;
@@ -96,7 +94,5 @@ SearchResult GroverSearch::search(const std::vector<int>& data, int target)
     result.foundIndex = measured;
     result.success = (data[measured] == target);
 
-    auto end = std::chrono::steady_clock::now();
-    result.timeMicros = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
     return result;
 }
