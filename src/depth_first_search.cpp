@@ -11,6 +11,8 @@ SearchResult DepthFirstSearch::search(const std::vector<int>& data, int target)
     nodesVisited = 0;
     maxDepth = 0;
 
+    auto start = std::chrono::steady_clock::now();
+
     int n = data.size();
     std::stack<std::pair<int, int>> frontier; // (node index, depth) waiting to be visited
     if (n > 0)
@@ -50,5 +52,7 @@ SearchResult DepthFirstSearch::search(const std::vector<int>& data, int target)
         }
     }
 
+    auto end = std::chrono::steady_clock::now();
+    result.timeMicros = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
     return result;
 }
