@@ -1,4 +1,5 @@
 // runs every search algorithm on the same data and collects the results in a table
+// Owner: Savannah and Amanda
 #ifndef COMPARISON_DRIVER_H
 #define COMPARISON_DRIVER_H
 #include <memory>

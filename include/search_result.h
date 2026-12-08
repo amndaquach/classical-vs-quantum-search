@@ -1,7 +1,9 @@
 // holds result of one search
+// Owner: Savannah
 #ifndef SEARCH_RESULT_H
 #define SEARCH_RESULT_H
 
+// every search() returns one of these
 struct SearchResult
 {
     int foundIndex = -1; // position of target (-1 if not found)

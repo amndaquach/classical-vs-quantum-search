@@ -1,4 +1,5 @@
 // abstract base class for all search algorithms
+// Owner: Savannah
 #ifndef SEARCH_ALGORITHM_H
 #define SEARCH_ALGORITHM_H
 #include <string>
@@ -15,12 +16,12 @@ public:
     {
         name = n;
     }
-    virtual ~SearchAlgorithm() // destructor
+    virtual ~SearchAlgorithm() // destructor (virtual is used so objects are destroyed correctly)
     {
 
     } 
 
     virtual SearchResult search(const std::vector<int>& data, int target) = 0; // each search class writes its own search()
-    std::string getName() const {return name;}
+    std::string getName() const {return name;} //shows name in output
 };
 #endif

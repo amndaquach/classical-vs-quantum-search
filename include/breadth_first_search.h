@@ -1,4 +1,5 @@
 // breadth-first search over the dataset stored as an implicit binary tree
+// Owner: Amanda
 #ifndef BREADTH_FIRST_SEARCH_H
 #define BREADTH_FIRST_SEARCH_H
 #include <vector>

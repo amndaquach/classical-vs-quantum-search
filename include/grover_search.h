@@ -1,4 +1,5 @@
 // Grover's search, simulated on a classical computer with a vector of amplitudes
+// Owner: Amanda
 #ifndef GROVER_SEARCH_H
 #define GROVER_SEARCH_H
 #include <random>

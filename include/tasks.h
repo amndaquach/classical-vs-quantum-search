@@ -1,3 +1,5 @@
+// shared program state and menu functions
+// Owner: Amanda
 #ifndef TASKS_H
 #define TASKS_H
 
