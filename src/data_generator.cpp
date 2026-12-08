@@ -1,3 +1,5 @@
+// Creates a shuffled dataset and picks a target
+// Owner: Savannah
 #include "data_generator.h"
 
 DataGenerator::DataGenerator() // default constructor (picks a random seed)
@@ -13,6 +15,7 @@ DataGenerator::DataGenerator(unsigned int s) // constructor (w/ a chosen seed)
     rng.seed(seed);
 }
 
+// returns the value in shuffled order
 std::vector<int> DataGenerator::generateUnsorted(int N)
 {
     if (N <= 0)
@@ -38,6 +41,7 @@ std::vector<int> DataGenerator::generateUnsorted(int N)
     return data;
 }
 
+// returns a random value from the data (-1 if empty)
 int DataGenerator::pickTarget(const std::vector<int>& data)
 {
     if (data.empty())

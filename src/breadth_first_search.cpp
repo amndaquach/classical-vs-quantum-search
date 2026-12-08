@@ -1,4 +1,5 @@
 // breadth-first search (T4)
+// Owner: Amanda
 #include "breadth_first_search.h"
 #include <chrono>
 #include <queue>

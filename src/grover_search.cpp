@@ -1,4 +1,5 @@
 // Grover's search simulation (T6)
+// Owner: Amanda and Savannah
 #include "grover_search.h"
 #include <chrono>
 #include <cmath>

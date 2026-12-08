@@ -1,3 +1,5 @@
+// Binary Search: sorts copy of the data, halves the range to find target
+// Owner: Savannah
 #include "binary_search.h"
 
 SearchResult BinarySearch::search(const std::vector<int>& data, int target)
@@ -8,7 +10,7 @@ SearchResult BinarySearch::search(const std::vector<int>& data, int target)
     std::vector<int> sorted = data;
     int n = sorted.size();
 
-    for (int i = 1; i < n; i++)
+    for (int i = 1; i < n; i++) // sorts the copy first
     {
         int current = sorted[i];
         int j = i -1;
@@ -30,6 +32,7 @@ SearchResult BinarySearch::search(const std::vector<int>& data, int target)
     }
 
 
+    // searches the sorted copy
     int min = 0;
     int max = n - 1;
 
