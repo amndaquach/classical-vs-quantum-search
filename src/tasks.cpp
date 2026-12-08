@@ -1,3 +1,4 @@
+// Menu, tests, and reports
 #include "tasks.h"
 #include <iostream>
 #include <limits>
@@ -17,6 +18,7 @@
 #include <vector>
 using namespace std;
 
+// prints the menu options 
 void printMenu() {
     cout << "===== Classical vs. Quantum Search =====\nEnter the number of the menu option: " << endl;
     cout << "1. Generate dataset\n"
@@ -32,6 +34,7 @@ void printMenu() {
         << "0. Exit" << endl;
 }
 
+// reads choices until exit
 void runMenu() {
     AppState state;
     int option = -1;
@@ -53,6 +56,7 @@ void runMenu() {
             continue;
         }
 
+        // run action based on chosen number
         switch (option) {
             case 1: generateDataset(state); break;
             case 2: linearSearch(state); break; 

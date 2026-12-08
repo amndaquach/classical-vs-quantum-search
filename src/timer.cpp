@@ -1,4 +1,5 @@
 // stopwatch used to time one search call
+// Owner: Amanda
 #include "timer.h"
 
 // T9/T10: record the start time

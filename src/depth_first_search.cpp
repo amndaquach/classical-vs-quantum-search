@@ -1,4 +1,5 @@
 // depth-first search (T5)
+// Owner: Amanda
 #include "depth_first_search.h"
 #include <chrono>
 #include <stack>

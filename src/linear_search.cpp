@@ -1,3 +1,5 @@
+// Linear Search checks items one at a time
+// Owner: Savannah
 #include "linear_search.h"
 
 SearchResult LinearSearch::search(const std::vector<int>& data, int target)
