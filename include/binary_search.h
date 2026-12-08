@@ -6,7 +6,7 @@
 class BinarySearch : public SearchAlgorithm
 {
 private:
-    int sortQueries; // amount of comparisons
+    long long sortQueries; // amount of comparisons made while sorting
 public:
     BinarySearch() : SearchAlgorithm("Binary Search")
     {
@@ -15,6 +15,6 @@ public:
 
     SearchResult search(const std::vector<int>& data, int target);
 
-    int getSortQueries() const{return sortQueries; }
+    long long getSortQueries() const{return sortQueries; }
 };
 #endif
