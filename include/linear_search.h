@@ -1,3 +1,5 @@
+// LinearSearch searches in order one by one
+// Owner: Savannah
 #ifndef LINEAR_SEARCH_H
 #define LINEAR_SEARCH_H
 #include <vector>
@@ -10,6 +12,6 @@ public:
     {
         
     }
-    SearchResult search(const std::vector<int>& data, int target);
+    SearchResult search(const std::vector<int>& data, int target); // compares each number one at a time
 };
 #endif
