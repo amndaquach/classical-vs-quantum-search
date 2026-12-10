@@ -1,0 +1,20 @@
+# Requirements for classical-vs-quantum-search
+#
+# This is a C++ project, so there are no pip packages to install.
+# Everything it needs is listed below.
+
+# Compiler (any one of these)
+g++ >= 7          # tested with g++ 16.2.0 (MSYS2 / MinGW-w64) on Windows 11
+clang++ >= 5      # should also work (macOS / Linux); not tested
+
+# Language standard
+C++17             # build with -std=c++17
+
+# Libraries
+# Only the C++ standard library is used. No third-party libraries.
+# Standard headers used:
+#   <algorithm> <chrono> <cmath> <iomanip> <iostream> <limits> <memory>
+#   <queue> <random> <sstream> <stack> <string> <utility> <vector>
+
+# Optional tools
+git               # to clone the repository
